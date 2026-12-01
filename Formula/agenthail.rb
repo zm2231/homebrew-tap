@@ -5,13 +5,13 @@ class Agenthail < Formula
 
   desc "Connect Claude Code, Codex, and Notion agent sessions"
   homepage "https://github.com/zm2231/agenthail"
-  url "https://github.com/zm2231/agenthail/releases/download/v0.2.172/agenthail-v0.2.172-darwin-arm64.tar.gz"
-  sha256 "dd880e97dde4378d6a322241b4c4da28578b400ab19218b19217663059b63c24"
+  url "https://github.com/zm2231/agenthail/releases/download/v0.2.205/agenthail-v0.2.205-darwin-arm64.tar.gz"
+  sha256 "a075bcf90442b4e4a46d3d2a5b751aad3fe9cd1924f8ed6e24aef5c532493bd9"
   license "PolyForm-Noncommercial-1.0.0"
 
   depends_on "node" => :build
   depends_on arch: :arm64
-  depends_on macos: :ventura
+  depends_on macos: :sequoia
   depends_on "python@3.13"
 
   def install
@@ -20,6 +20,7 @@ class Agenthail < Formula
     libexec.install "claude-host", "browser-host", "extension-host", "runtime"
     libexec.install "sidecar/cookie.mjs", "sidecar/package-lock.json", "sidecar/package.json", "sidecar/sidecar.py"
     libexec.install "skills"
+    libexec.install "packaging/scripts/quit-agenthail-apps"
 
     venv = virtualenv_create(libexec/"venv", formula_opt_bin("python@3.13")/"python3.13")
     venv.pip_install ["certifi==2026.6.17", "cffi==2.1.0", "curl_cffi==0.15.0"]
@@ -61,13 +62,11 @@ class Agenthail < Formula
       packaged_helper = Pathname.new("/Applications/Agenthail.app/Contents/MacOS/Agenthail")
       if packaged_helper.executable? && packaged_helper.realpath != helper.realpath
         system packaged_helper, "service", "disable"
-        quiet_system "/usr/bin/pkill", "-u", Process.uid.to_s, "-f", "^#{Regexp.escape(packaged_helper.to_s)}$"
       end
       unless quiet_system helper, "service", "enable"
         opoo "Agenthail could not register its login item; open the app once to retry"
       end
-      process_pattern = "/Cellar/agenthail/.*/Agenthail.app/Contents/MacOS/Agenthail"
-      quiet_system "/usr/bin/pkill", "-u", Process.uid.to_s, "-f", process_pattern
+      quiet_system libexec/"quit-agenthail-apps"
       system "/usr/bin/open", "-g", "-j", app
     end
   end
@@ -101,7 +100,7 @@ class Agenthail < Formula
     (testpath/".hermes").mkpath
     version_info = JSON.parse(shell_output("#{bin}/agenthail version --json"))
     assert_equal version.to_s, version_info["version"].delete_prefix("v")
-    assert_equal "a67ebd8beb12e5f82f1885c64e7e151e388cd608", version_info["revision"]
+    assert_equal "8da3b82cb9eb6b86dcf5c0560b57cf963f358e6a", version_info["revision"]
     assert_match "agenthail - hail an agent", shell_output("#{bin}/agenthail --help")
     assert_path_exists libexec/"skills/agenthail-operations/SKILL.md"
     assert_predicate testpath/".hermes/skills/agenthail-operations", :symlink?
@@ -109,5 +108,6 @@ class Agenthail < Formula
     assert_path_exists libexec/"claude-host/node_modules/@anthropic-ai/claude-agent-sdk/package.json"
     assert_path_exists libexec/"browser-host/node_modules/playwright-core/package.json"
     assert_path_exists libexec/"extension-host/host.mjs"
+    assert_equal "agenthail", shell_output("#{libexec}/Agenthail.app/Contents/MacOS/Agenthail --link-scheme").strip
   end
 end
