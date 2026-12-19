@@ -5,8 +5,8 @@ class Agenthail < Formula
 
   desc "Connect Claude Code, Codex, and Notion agent sessions"
   homepage "https://github.com/zm2231/agenthail"
-  url "https://github.com/zm2231/agenthail/releases/download/v0.2.205/agenthail-v0.2.205-darwin-arm64.tar.gz"
-  sha256 "a075bcf90442b4e4a46d3d2a5b751aad3fe9cd1924f8ed6e24aef5c532493bd9"
+  url "https://github.com/zm2231/agenthail/releases/download/v0.2.259/agenthail-v0.2.259-darwin-arm64.tar.gz"
+  sha256 "d33f6cad336b2818921fe8b877863f3f05ad65120d598ede651ec4f35e858381"
   license "PolyForm-Noncommercial-1.0.0"
 
   depends_on "node" => :build
@@ -66,8 +66,8 @@ class Agenthail < Formula
       unless quiet_system helper, "service", "enable"
         opoo "Agenthail could not register its login item; open the app once to retry"
       end
-      quiet_system libexec/"quit-agenthail-apps"
-      system "/usr/bin/open", "-g", "-j", app
+      quit = Utils.popen_read((libexec/"quit-agenthail-apps").to_s)
+      system "/usr/bin/open", "-g", "--env", "MAC_APP_QUIET=1", app unless quit.strip.empty?
     end
   end
 
@@ -100,7 +100,7 @@ class Agenthail < Formula
     (testpath/".hermes").mkpath
     version_info = JSON.parse(shell_output("#{bin}/agenthail version --json"))
     assert_equal version.to_s, version_info["version"].delete_prefix("v")
-    assert_equal "8da3b82cb9eb6b86dcf5c0560b57cf963f358e6a", version_info["revision"]
+    assert_equal "0ffbd1b15603e8e0701af7b7bdedb8f5facdcd61", version_info["revision"]
     assert_match "agenthail - hail an agent", shell_output("#{bin}/agenthail --help")
     assert_path_exists libexec/"skills/agenthail-operations/SKILL.md"
     assert_predicate testpath/".hermes/skills/agenthail-operations", :symlink?
