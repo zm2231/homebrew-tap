@@ -5,8 +5,8 @@ class Agenthail < Formula
 
   desc "Connect Claude Code, Codex, and Notion agent sessions"
   homepage "https://github.com/zm2231/agenthail"
-  url "https://github.com/zm2231/agenthail/releases/download/v0.2.277/agenthail-v0.2.277-darwin-arm64.tar.gz"
-  sha256 "31b4d931fdb3bd4c73ecf316db4edd2b311e8af7714ff3f85850ab2bc8c979ac"
+  url "https://github.com/zm2231/agenthail/releases/download/v0.2.278/agenthail-v0.2.278-darwin-arm64.tar.gz"
+  sha256 "bad75d8e1524e2dddee95fdb6e17c1ad214bb57a1767e873cec2dbcf53648382"
   license "PolyForm-Noncommercial-1.0.0"
 
   depends_on "node" => :build
@@ -100,13 +100,14 @@ class Agenthail < Formula
     (testpath/".hermes").mkpath
     version_info = JSON.parse(shell_output("#{bin}/agenthail version --json"))
     assert_equal version.to_s, version_info["version"].delete_prefix("v")
-    assert_equal "115af0f095a67f0680407d0c8202a75061de2be5", version_info["revision"]
+    assert_equal "5aae5cba0f1c80e2d738d2d095c16d7bb1d06a33", version_info["revision"]
     assert_match "agenthail - hail an agent", shell_output("#{bin}/agenthail --help")
     assert_path_exists libexec/"skills/agenthail-operations/SKILL.md"
     assert_predicate testpath/".hermes/skills/agenthail-operations", :symlink?
     assert_match "v22.", shell_output("#{libexec}/runtime/node/bin/node --version")
     assert_path_exists libexec/"claude-host/node_modules/@anthropic-ai/claude-agent-sdk/package.json"
     assert_path_exists libexec/"browser-host/node_modules/playwright-core/package.json"
+    assert_path_exists libexec/"browser-host/node_modules/@zmerchant/browser-tabs/package.json"
     assert_path_exists libexec/"extension-host/host.mjs"
     assert_equal "agenthail", shell_output("#{libexec}/Agenthail.app/Contents/MacOS/Agenthail --link-scheme").strip
   end
