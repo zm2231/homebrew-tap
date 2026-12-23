@@ -5,8 +5,8 @@ class Agenthail < Formula
 
   desc "Connect Claude Code, Codex, and Notion agent sessions"
   homepage "https://github.com/zm2231/agenthail"
-  url "https://github.com/zm2231/agenthail/releases/download/v0.2.276/agenthail-v0.2.276-darwin-arm64.tar.gz"
-  sha256 "bdb6a46a79284035dba5f4bedb11d420898c6a3d9573992367da59012b3fbe03"
+  url "https://github.com/zm2231/agenthail/releases/download/v0.2.277/agenthail-v0.2.277-darwin-arm64.tar.gz"
+  sha256 "31b4d931fdb3bd4c73ecf316db4edd2b311e8af7714ff3f85850ab2bc8c979ac"
   license "PolyForm-Noncommercial-1.0.0"
 
   depends_on "node" => :build
@@ -100,7 +100,7 @@ class Agenthail < Formula
     (testpath/".hermes").mkpath
     version_info = JSON.parse(shell_output("#{bin}/agenthail version --json"))
     assert_equal version.to_s, version_info["version"].delete_prefix("v")
-    assert_equal "dd655e7cd3c1e05acf9ac698845236b8496432ef", version_info["revision"]
+    assert_equal "115af0f095a67f0680407d0c8202a75061de2be5", version_info["revision"]
     assert_match "agenthail - hail an agent", shell_output("#{bin}/agenthail --help")
     assert_path_exists libexec/"skills/agenthail-operations/SKILL.md"
     assert_predicate testpath/".hermes/skills/agenthail-operations", :symlink?
